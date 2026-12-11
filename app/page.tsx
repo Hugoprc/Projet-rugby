@@ -9,7 +9,7 @@ import React, { useState, useEffect, useMemo } from "react";
 type ScreenKey = "dash" | "xv" | "mercato" | "live";
 type GameMode = "free" | "pro";
 type RarityKey = "commune" | "rare" | "super" | "unique";
-type SlotKey = "pil" | "tal" | "l2" | "l3" | "m9" | "o10" | "cen" | "aa";
+type SlotKey = "pil" | "tal" | "l2" | "l3" | "char" | "cen" | "aa";
 
 interface Player {
   id: string;
@@ -58,8 +58,7 @@ const SLOTS: { key: SlotKey; label: string; short?: string; chip: string }[] = [
   { key: "tal", label: "Talonneur", chip: "Talonneurs" },
   { key: "l2", label: "2e ligne", chip: "2e ligne" },
   { key: "l3", label: "3e ligne", chip: "3e ligne" },
-  { key: "m9", label: "Demi de mêlée", short: "9", chip: "9" },
-  { key: "o10", label: "Ouvreur", short: "10", chip: "10" },
+  { key: "char", label: "Charnière (9/10)", short: "Charnière", chip: "Charnière" },
   { key: "cen", label: "Centre", chip: "Centres" },
   { key: "aa", label: "Ailier / Arrière", short: "Ail. / Arr.", chip: "Ailiers / Arr." },
 ];
@@ -67,7 +66,7 @@ const SLOTS: { key: SlotKey; label: string; short?: string; chip: string }[] = [
 const PITCH_ROWS: SlotKey[][] = [
   ["pil", "tal"],
   ["l2", "l3"],
-  ["m9", "o10"],
+  ["char"],
   ["cen", "aa"],
 ];
 
@@ -83,10 +82,10 @@ const PLAYERS: Player[] = [
   { id: "GA", ab: "ALD", name: "Grégory Alldritt", club: "SR", pos: "Troisième ligne centre", slot: "l3", form: 8.4, avg: 19 },
   { id: "CO", ab: "OLL", name: "Charles Ollivon", club: "RCT", pos: "Troisième ligne aile", slot: "l3", form: 7.7, avg: 16 },
   { id: "FC", ab: "CRO", name: "François Cros", club: "ST", pos: "Troisième ligne aile", slot: "l3", form: 7.4, avg: 14 },
-  { id: "AD", ab: "DUP", name: "Antoine Dupont", club: "ST", pos: "Demi de mêlée (9)", slot: "m9", form: 8.8, avg: 24 },
-  { id: "NL", ab: "LEG", name: "Nolann Le Garrec", club: "R92", pos: "Demi de mêlée (9)", slot: "m9", form: 7.7, avg: 13 },
-  { id: "MJ", ab: "JAL", name: "Matthieu Jalibert", club: "UBB", pos: "Ouvreur (10)", slot: "o10", form: 8.1, avg: 20 },
-  { id: "RN", ab: "NTA", name: "Romain Ntamack", club: "ST", pos: "Ouvreur (10)", slot: "o10", form: 7.9, avg: 18 },
+  { id: "AD", ab: "DUP", name: "Antoine Dupont", club: "ST", pos: "Demi de mêlée (9)", slot: "char", form: 8.8, avg: 24 },
+  { id: "NL", ab: "LEG", name: "Nolann Le Garrec", club: "R92", pos: "Demi de mêlée (9)", slot: "char", form: 7.7, avg: 13 },
+  { id: "MJ", ab: "JAL", name: "Matthieu Jalibert", club: "UBB", pos: "Ouvreur (10)", slot: "char", form: 8.1, avg: 20 },
+  { id: "RN", ab: "NTA", name: "Romain Ntamack", club: "ST", pos: "Ouvreur (10)", slot: "char", form: 7.9, avg: 18 },
   { id: "JD", ab: "DAN", name: "Jonathan Danty", club: "SR", pos: "Centre", slot: "cen", form: 7.3, avg: 14 },
   { id: "GF", ab: "FIC", name: "Gaël Fickou", club: "R92", pos: "Centre", slot: "cen", form: 7.8, avg: 15 },
   { id: "YM", ab: "MOE", name: "Yoram Moefana", club: "UBB", pos: "Centre", slot: "cen", form: 6.9, avg: 10 },
@@ -107,7 +106,7 @@ const RARITIES: Record<
 };
 
 const PACKS: PackDef[] = [
-  { id: "decouverte", name: "Pack Découverte", desc: "Idéal pour compléter son XV", odds: { commune: 80, rare: 18, super: 2, unique: 0 }, price: { free: 500, pro: 2.99 }, tone: "slate" },
+  { id: "decouverte", name: "Pack Découverte", desc: "Idéal pour compléter son équipe", odds: { commune: 80, rare: 18, super: 2, unique: 0 }, price: { free: 500, pro: 2.99 }, tone: "slate" },
   { id: "club", name: "Pack Club", desc: "1 Rare minimum garantie", guarantee: "rare", odds: { commune: 55, rare: 35, super: 9, unique: 1 }, price: { free: 1500, pro: 7.99 }, tone: "sky" },
   { id: "elite", name: "Pack Élite", desc: "1 Super rare minimum garantie", guarantee: "super", odds: { commune: 20, rare: 50, super: 25, unique: 5 }, price: { free: 4000, pro: 19.99 }, tone: "rose" },
   { id: "legende", name: "Pack Légende", desc: "Aucune commune • 15 % d'Unique", guarantee: "super", odds: { commune: 0, rare: 40, super: 45, unique: 15 }, price: { free: 10000, pro: 49.99 }, tone: "amber" },
@@ -154,7 +153,7 @@ function createCard(pid: string, rarity: RarityKey, m: GameMode, isNew = true): 
 
 function buildInitialFreeState() {
   const starter: Record<SlotKey, string> = {
-    pil: "JG", tal: "JM", l2: "TM", l3: "FC", m9: "NL", o10: "RN", cen: "YM", aa: "LB",
+    pil: "JG", tal: "JM", l2: "TM", l3: "FC", char: "NL", cen: "YM", aa: "LB",
   };
   const cards: CardItem[] = [];
   const squad: Partial<Record<SlotKey, string>> = {};
@@ -163,11 +162,15 @@ function buildInitialFreeState() {
     cards.push(c);
     squad[slot] = c.uid;
   });
+  // Ajout d'un ouvreur (10) en réserve dès le départ pour tester le choix 9 ou 10 en charnière
+  const reserveFlyHalf = createCard("RN", "commune", "free", false);
+  cards.push(reserveFlyHalf);
+
   return {
     wallet: 2500,
     cards,
     squad,
-    captain: squad.m9 || null,
+    captain: squad.char || null,
     dailyClaimed: false,
   };
 }
@@ -177,18 +180,15 @@ function buildInitialFreeState() {
 // ============================================================================
 
 export default function XVFantasyApp() {
-  // Navigation & UI
   const [screen, setScreen] = useState<ScreenKey>("dash");
   const [mode, setMode] = useState<GameMode>("free");
   const [toastData, setToastData] = useState<{ msg: string; tone: "emerald" | "rose" | "amber" } | null>(null);
 
-  // Horloge & Compte à rebours
   const [clock, setClock] = useState("9:41");
   const [remaining, setRemaining] = useState((1 * 24 + 4) * 3600 + 22 * 60);
   const [notifs, setNotifs] = useState(0);
   const [matchReminders, setMatchReminders] = useState<Record<string, boolean>>({});
 
-  // États des deux univers (Gratuit vs Pro)
   const [freeState, setFreeState] = useState(buildInitialFreeState);
   const [proState, setProState] = useState<{
     wallet: number;
@@ -198,19 +198,16 @@ export default function XVFantasyApp() {
     spentToday: number;
   }>({ wallet: 20, cards: [], squad: {}, captain: null, spentToday: 0 });
 
-  // État Écran Mon XV
   const [xvValidated, setXvValidated] = useState(false);
   const [selectedCardUid, setSelectedCardUid] = useState<string | null>(null);
   const [pickerSlot, setPickerSlot] = useState<SlotKey | null>(null);
 
-  // État Boutique & Ouverture de pack
   const [shopTab, setShopTab] = useState<"packs" | "coll">("packs");
   const [collFilter, setCollFilter] = useState<"Tous" | SlotKey>("Tous");
   const [confirmPack, setConfirmPack] = useState<PackDef | null>(null);
   const [openingPack, setOpeningPack] = useState<{ pack: PackDef; cards: CardItem[] } | null>(null);
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
 
-  // État Live Match
   const [liveState, setLiveState] = useState<{
     total: number;
     minute: number;
@@ -245,7 +242,6 @@ export default function XVFantasyApp() {
     return () => clearTimeout(t);
   }, [toastData]);
 
-  // Horloge & Compte à rebours
   useEffect(() => {
     const updateClock = () => {
       const d = new Date();
@@ -259,7 +255,6 @@ export default function XVFantasyApp() {
     return () => clearInterval(timer);
   }, []);
 
-  // Simulation Live Match
   useEffect(() => {
     const interval = setInterval(() => {
       setLiveState((prev) => {
@@ -298,7 +293,6 @@ export default function XVFantasyApp() {
     return () => clearInterval(interval);
   }, []);
 
-  // Formatage compte à rebours
   const countdownText = useMemo(() => {
     const d = Math.floor(remaining / 86400);
     const h = Math.floor((remaining % 86400) / 3600);
@@ -307,7 +301,6 @@ export default function XVFantasyApp() {
     return `${d}j ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
   }, [remaining]);
 
-  // Helpers sur l'univers courant
   const cardByUid = (uid: string | null | undefined) =>
     uid ? currentUniverse.cards.find((c) => c.uid === uid) || null : null;
   const holder = (slot: SlotKey) => cardByUid(currentUniverse.squad[slot]);
@@ -319,7 +312,6 @@ export default function XVFantasyApp() {
     setScreen(target);
   };
 
-  // Assigner une carte au terrain
   const assignCard = (c: CardItem) => {
     const slot = byPid(c.pid).slot;
     const prev = holder(slot);
@@ -335,7 +327,6 @@ export default function XVFantasyApp() {
     return prev;
   };
 
-  // Tirage et achat de pack
   const buyPack = (pack: PackDef) => {
     const cost = mode === "pro" ? pack.price.pro : pack.price.free;
     const rarities: RarityKey[] = Array.from({ length: 5 }, () => {
@@ -414,7 +405,6 @@ export default function XVFantasyApp() {
 
   return (
     <div className="min-h-[100dvh] bg-[#080E1A] text-[#F8FAFC] flex flex-col items-center justify-between font-sans selection:bg-emerald-500 selection:text-slate-950">
-      {/* Styles d'animation spécifiques */}
       <style>{`
         .rugby-pitch {
           background: repeating-linear-gradient(to bottom, #155734 0px, #155734 38px, #19663D 38px, #19663D 76px);
@@ -425,9 +415,7 @@ export default function XVFantasyApp() {
         .flip-in { animation: flipIn .4s ease forwards; }
       `}</style>
 
-      {/* Conteneur Mobile Plein Écran (max-w-md centré sur desktop, 100% largeur sur mobile) */}
       <div className="w-full max-w-md min-h-[100dvh] bg-[#0F172A] flex flex-col justify-between relative shadow-2xl overflow-hidden">
-        {/* Toast Global */}
         {toastData && (
           <div
             role="status"
@@ -571,8 +559,8 @@ export default function XVFantasyApp() {
                   onClick={() => navigate("xv")}
                   className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col items-center gap-1.5"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">XV</div>
-                  <span className="text-[10px] font-medium text-slate-300">Mon XV</span>
+                  <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">EQ</div>
+                  <span className="text-[10px] font-medium text-slate-300">Mon équipe</span>
                 </button>
                 <button
                   type="button"
@@ -604,7 +592,7 @@ export default function XVFantasyApp() {
         )}
 
         {/* =================================================================
-            ÉCRAN 2 : MON XV (COMPOSITION TERRAIN)
+            ÉCRAN 2 : MON ÉQUIPE (COMPOSITION TERRAIN — 7 JOUEURS)
         ================================================================== */}
         {screen === "xv" && (
           <div className="flex-1 flex flex-col justify-between pb-20 overflow-hidden">
@@ -613,7 +601,7 @@ export default function XVFantasyApp() {
                 ‹
               </button>
               <div className="text-center">
-                <h2 className="text-sm font-extrabold text-white">MON XV • J14</h2>
+                <h2 className="text-sm font-extrabold text-white">MON ÉQUIPE • J14</h2>
                 <p className={`text-[11px] font-medium ${mode === "free" ? "text-emerald-400" : "text-amber-400"}`}>
                   {mode === "free" ? "Ligue Gratuite" : "Ligue Pro"} • Score équipe {teamScore}
                 </p>
@@ -621,7 +609,7 @@ export default function XVFantasyApp() {
               <button
                 type="button"
                 onClick={() =>
-                  showToast("Alignez 8 cartes : pilier, talonneur, 2e ligne, 3e ligne, 9, 10, centre et ailier/arrière. Capitaine x2.")
+                  showToast("Alignez 7 cartes : pilier, talonneur, 2e ligne, 3e ligne, charnière (9 ou 10), centre et ailier/arrière. Capitaine x2.")
                 }
                 className="w-6 h-6 rounded-full border border-slate-600 text-slate-400 text-xs flex items-center justify-center"
               >
@@ -643,7 +631,7 @@ export default function XVFantasyApp() {
               </span>
             </div>
 
-            {/* Terrain de Rugby */}
+            {/* Terrain de Rugby (7 postes) */}
             <div className="mx-4 my-2.5 flex-1 rounded-2xl rugby-pitch border-2 border-white/25 relative flex flex-col justify-between py-3 px-2 overflow-hidden">
               <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-white/40" />
               <div className="absolute inset-x-0 top-1/4 border-t border-white/20" />
@@ -732,7 +720,7 @@ export default function XVFantasyApp() {
                   setXvValidated(true);
                   const capCard = cardByUid(currentUniverse.captain);
                   showToast(
-                    `XV validé (${mode === "free" ? "Ligue Gratuite" : "Ligue Pro"}) • Score ${teamScore()} • Capitaine : ${
+                    `Équipe validée (${mode === "free" ? "Ligue Gratuite" : "Ligue Pro"}) • Score ${teamScore()} • Capitaine : ${
                       capCard ? byPid(capCard.pid).name : ""
                     }`
                   );
@@ -743,7 +731,7 @@ export default function XVFantasyApp() {
                     : "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
                 }`}
               >
-                {xvValidated ? "Sélection validée ✓" : "Valider mes 8 cartes"}
+                {xvValidated ? "Sélection validée ✓" : "Valider mes 7 cartes"}
               </button>
             </div>
           </div>
@@ -985,7 +973,7 @@ export default function XVFantasyApp() {
                             type="button"
                             onClick={() => {
                               if (used) {
-                                showToast(`${p.name} est déjà dans votre XV`);
+                                showToast(`${p.name} est déjà dans votre équipe`);
                                 return;
                               }
                               const prev = assignCard(c);
@@ -1098,7 +1086,6 @@ export default function XVFantasyApp() {
               <p className="text-4xl font-black text-emerald-400 mt-1 tracking-tight">{liveState.total} PTS ↑</p>
             </div>
 
-            {/* Alerte dernière action */}
             {(() => {
               const p = liveState.players[liveState.last];
               return (
@@ -1170,7 +1157,7 @@ export default function XVFantasyApp() {
         )}
 
         {/* =================================================================
-            MODALES / BOTTOM SHEETS (FICHE JOUEUR, PICKER, ACHAT, OUVERTURE PACK)
+            MODALES / BOTTOM SHEETS
         ================================================================== */}
 
         {/* Fiche joueur (Bottom Sheet) */}
@@ -1393,7 +1380,7 @@ export default function XVFantasyApp() {
           </>
         )}
 
-        {/* Écran d'ouverture de Pack (5 cartes à retourner) */}
+        {/* Écran d'ouverture de Pack */}
         {openingPack && (
           <div className="fixed inset-0 max-w-md mx-auto z-[60] bg-slate-950/95 flex flex-col items-center px-5 pt-14 pb-8">
             <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
@@ -1496,9 +1483,9 @@ export default function XVFantasyApp() {
             }`}
           >
             <span className={`w-5 h-5 rounded flex items-center justify-center ${screen === "xv" ? "bg-emerald-500/20" : ""}`}>
-              XV
+              EQ
             </span>
-            <span>Mon XV</span>
+            <span>Mon équipe</span>
           </button>
 
           <button
