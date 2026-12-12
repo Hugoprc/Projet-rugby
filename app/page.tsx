@@ -249,7 +249,14 @@ export default function XVFantasyApp() {
     const t = setTimeout(() => setToastData(null), 2700);
     return () => clearTimeout(t);
   }, [toastData]);
-
+// Enregistrement du Service Worker pour la PWA / PWABuilder
+  useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch((err) => {
+        console.error("Erreur Service Worker:", err);
+      });
+    }
+  }, []);
   useEffect(() => {
     const updateClock = () => {
       const d = new Date();
