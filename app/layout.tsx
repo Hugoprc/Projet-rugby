@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: 'v0 App',
@@ -40,6 +41,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <Script id="register-sw" strategy="afterInteractive">
+  {`
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js');
+    }
+  `}
+</Script>
       <body className="antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
